@@ -1,0 +1,4 @@
+interface:
+  display_name: "Read Project Architecture"
+  short_description: "Explain codebase architecture with exact source locations"
+  default_prompt: "Use $read-project-architecture to explain this codebase's structure, call paths, configuration flow, and key implementation locations."
