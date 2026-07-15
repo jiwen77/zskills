@@ -1,6 +1,6 @@
 ---
 name: clean-code
-description: Apply clean-code discipline throughout software development for human readability, clear ownership, minimal meaningful abstraction, disciplined fallbacks, and a tidy workspace. Use when planning or implementing features, extending or debugging a project, refactoring or reviewing code, simplifying or de-slopping code, removing redundancy, evaluating helper or module boundaries, reducing over-engineering, or preventing scripts, logs, outputs, and temporary artifacts from accumulating.
+description: Apply clean-code discipline throughout software development for human readability, clear ownership, minimal meaningful abstraction, disciplined fallbacks, and a tidy workspace. Use when planning or implementing features, extending or debugging a project, refactoring or reviewing code, simplifying or de-slopping code, removing redundancy, evaluating helper or module boundaries, choosing the least complex implementation or dependency, reducing over-engineering, or preventing scripts, logs, outputs, and temporary artifacts from accumulating.
 ---
 
 # Clean Code
@@ -25,12 +25,34 @@ rather than raw line count.
 5. Implement the simplest design that fits the current requirement and the repository's existing
    architecture. Do not pre-build alternate paths for hypothetical future needs.
 
+## Choose the Lowest-Cost Solution That Fits
+
+After understanding the requirement and tracing the affected flow, stop at the first option that
+satisfies the required behavior, existing contracts, and maintainability needs:
+
+1. Skip work that is speculative rather than required now.
+2. Reuse the existing owner, helper, type, or established pattern.
+3. Use the language standard library.
+4. Use a native platform, framework, database, or infrastructure capability.
+5. Reuse an already-installed dependency.
+6. Write the smallest direct implementation that preserves clear responsibilities.
+7. Add a dependency or abstraction only when the earlier options fail and its benefit justifies its
+   ownership cost.
+
+- Use this ladder after understanding the real flow, never instead of tracing it.
+- Prefer boring, explicit code over clever compression.
+- Do not simplify away trust-boundary validation, data-loss prevention, security controls,
+  accessibility, or explicitly requested behavior.
+
 ## Make the Main Path Readable
 
 - Prefer explicit names, shallow control flow, and one source of truth for parsing, state, and
   decisions.
 - Reuse the repository's existing types, utilities, configuration flow, and ownership boundaries
   before adding a new layer.
+- For bugs, trace callers and sibling paths before editing. Fix the invariant at the lowest shared
+  owner whose contract contains it; do not duplicate symptom guards or force unrelated callers
+  through a shared change.
 - Keep additional code when it expresses a real boundary, lifecycle step, invariant, side effect,
   or reusable policy. Code volume is not itself a defect.
 - Remove pass-through wrappers, unused parameters or classes, duplicate parsing or state ownership,
@@ -43,6 +65,9 @@ rather than raw line count.
   unrelated responsibilities merely to reduce functions, files, or lines.
 - When a new path supersedes an old path, delete the obsolete path after verifying behavior. Do not
   retain it behind a switch for hypothetical future use.
+- When deliberately accepting a bounded simple approach, document its ceiling and concrete upgrade
+  trigger near the code if the tradeoff is not obvious. Do not add speculative configuration merely
+  to avoid a hypothetical ceiling.
 
 ## Control Public Surfaces and Fallbacks
 
@@ -83,7 +108,10 @@ rather than raw line count.
    task-generated clutter remains. Do not continue refactoring solely because more consolidation is
    possible.
 
-## Report
+## Report Concisely
+
+Report in the final response unless the user or repository requires a durable artifact. Keep the
+summary concise and evidence-dense; expand only when risk or the user requires more detail.
 
 Summarize:
 
