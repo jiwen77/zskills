@@ -1,6 +1,6 @@
 ---
 name: clean-code
-description: Apply clean-code discipline throughout software development for human readability, clear ownership, minimal meaningful abstraction, disciplined fallbacks, and a tidy workspace. Use when planning or implementing features, extending or debugging a project, refactoring or reviewing code, simplifying or de-slopping code, removing redundancy, evaluating helper or module boundaries, choosing the least complex implementation or dependency, reducing over-engineering, or preventing scripts, logs, outputs, and temporary artifacts from accumulating.
+description: Apply clean-code discipline for human readability, clear ownership, minimal meaningful abstraction, disciplined fallbacks, and a tidy workspace. Use throughout implementation, debugging, review, refactoring, simplification, boundary design, dependency choices, and public config, CLI, schema, or API changes. Trigger proactively whenever adjacent configs, CLIs, runners, scripts, parsers, tests, or entrypoints may express the same capability, a new path may supersede an old one, or one semantic change requires parallel maintenance. Also use when the user asks why things are separate, whether they are duplicated, or whether an older path is still useful, even without requesting cleanup. Detect duplicate decisions, silent overrides, change amplification, obsolete compatibility, one-off diagnostics leaking into core runtime, internal-model leakage, over-engineering, and workspace clutter before adding more code.
 ---
 
 # Clean Code
@@ -19,10 +19,16 @@ rather than raw line count.
 3. State the intended behavior, ownership boundary, and success criteria. For a refactor, also state
    what behavior must remain stable and what concrete maintenance problem is being addressed. Do not
    start a broad cleanup without an observed problem.
-4. Use existing regression coverage when behavior must remain stable. Add a focused behavior test
+4. Classify the change before editing. Implement small, local, low-risk, reversible improvements
+   directly. Before a refactor that materially changes the overall architecture, ownership
+   boundaries, or a public config, API, or data contract, explain why it is needed, list the code
+   paths and contracts it will affect, describe migration and validation consequences, and wait for
+   explicit user confirmation unless that specific structural change was already authorized. Do not
+   expand a small cleanup into a structural rewrite without this discussion.
+5. Use existing regression coverage when behavior must remain stable. Add a focused behavior test
    first when coverage is missing and the behavior is locally testable. Do not create plan documents
    or test scaffolding for a trivial, obvious edit.
-5. Implement the simplest design that fits the current requirement and the repository's existing
+6. Implement the simplest design that fits the current requirement and the repository's existing
    architecture. Do not pre-build alternate paths for hypothetical future needs.
 
 ## Choose the Lowest-Cost Solution That Fits
@@ -69,8 +75,60 @@ satisfies the required behavior, existing contracts, and maintainability needs:
   trigger near the code if the tradeoff is not obvious. Do not add speculative configuration merely
   to avoid a hypothetical ceiling.
 
+## Detect Redundant Ownership Early
+
+Treat similar neighboring configs, CLIs, runners, scripts, parsers, tests, or public entrypoints as a
+cleanup signal even when the user has not explicitly requested a refactor. Similarity starts an
+audit; it does not prove that the paths should be merged.
+
+1. Trace each candidate only far enough to identify its core owner, inputs, outputs, exit behavior,
+   side effects, lifecycle, artifacts, and genuinely unique capabilities. Use a compact capability
+   map instead of inferring responsibility from file names or wrappers.
+2. Use change amplification as evidence of duplicated ownership. If one semantic decision requires
+   parallel edits across multiple entrypoints, parsers, dispatchers, docs, IDE tasks, or tests, find
+   whether those surfaces are expressing one contract more than once.
+3. When one path covers every durable capability of another, including a general or batch path
+   configured for one item, prefer one canonical entrypoint and retire the narrower path. Before
+   concluding that coverage is complete, compare validation, outputs, exit codes, error propagation,
+   session or resource continuity, concurrency, artifacts, and operational ergonomics.
+4. Classify the narrower path's remaining behavior before migrating or deleting it:
+   - Migrate a real durable workflow or external contract that the canonical path does not yet
+     express.
+   - Remove a CLI flag or runtime override when an existing config or preset already owns the same
+     decision.
+   - Keep a one-off probe or diagnostic at a boundary command or focused test; do not thread it
+     through the core runtime or hot loop.
+   - Delete obsolete behavior rather than preserving it behind a speculative compatibility branch.
+5. Treat compatibility as an evidence question. Remove internal compatibility kept only for a
+   hypothetical caller. When external callers, documented commands, CI, or durable artifacts prove a
+   contract exists, lock its behavior with a focused test and migrate or retire it deliberately.
+6. Move behavior-level tests to the canonical owner. Delete tests that only preserve the old
+   wrapper, duplicated parser, or obsolete entrypoint structure.
+7. Complete a removal across code, tests, docs, README examples, IDE tasks, CI, repository guidance,
+   related skills, and copied or generated guidance caches when applicable. Finish with a whole-repo
+   reference search rather than assuming that deleting the implementation removed the workflow.
+8. Retain separate entrypoints when the audit finds a real, repeated, non-overlapping workflow or a
+   meaningfully different public contract. Apply the structural-change confirmation rule before a
+   broad retirement; do not turn a local cleanup into an unapproved architecture rewrite.
+
 ## Control Public Surfaces and Fallbacks
 
+- Treat configuration files, CLI shapes, schemas, public APIs, and user-visible structures as
+  interfaces designed for humans. Organize them around the user's concepts and workflow; do not
+  mirror internal dataclasses, module boundaries, or runtime object graphs one-to-one.
+- An internal type does not by itself justify a public section or field group. Keep a separate public
+  group only when users need to understand, configure, or version that concept independently.
+  Otherwise keep the public surface cohesive and translate it into internal structures at one owned
+  parsing or adapter boundary.
+- Proactively audit a public surface whenever reviewing or changing it, even when the user points to
+  only one field. Trace each setting from input through precedence and overrides to its consumer.
+  Flag cases where users can express the same decision in multiple places, one value silently
+  overwrites or makes another irrelevant, a group exists only to mirror an internal type, or a name
+  and placement would be difficult to predict without reading the implementation.
+- Treat a public structure as suspect when moving or renaming an internal dataclass would force an
+  otherwise unnecessary user-facing schema change, or when the grouped fields do not form an
+  independently meaningful user concept. Report the issue and its smallest coherent repair; apply
+  the structural-change confirmation rule above before any broad refactor.
 - Add a config field, CLI option, class, report column, script, or extension point only for a real
   repeated axis, external integration boundary, or durable artifact contract.
 - Do not add knobs, alternate modes, parser ladders, wrappers, or hooks because they might be useful
