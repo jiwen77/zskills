@@ -1,4 +1,4 @@
 interface:
   display_name: "Read Project Architecture"
-  short_description: "Explain codebase architecture with exact source locations"
-  default_prompt: "Use $read-project-architecture to explain this codebase's structure, call paths, configuration flow, and key implementation locations."
+  short_description: "Map architecture, repository structure, and call paths"
+  default_prompt: "Use $read-project-architecture to explain this codebase with a project-level block diagram, annotated repository tree, verified runtime import/call skeleton, aligned component-to-directory mapping, and exact source links."
