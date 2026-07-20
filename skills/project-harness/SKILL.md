@@ -1,6 +1,6 @@
 ---
 name: project-harness
-description: Bootstrap, audit, refresh, and maintain Codex harness guidance for the current repository. Use this skill whenever the user explicitly invokes $project-harness or asks to initialize, bootstrap, refine, audit, refresh, maintain, or update AGENTS.md or repo-local .agents/skills guidance for a repository. This skill creates and maintains guidance files only; it does not implement product code, create runtime agents, or add subagents unless the user explicitly asks.
+description: Bootstrap, audit, split, consolidate, refresh, and maintain Codex harness guidance for the current repository. Use this skill whenever the user explicitly invokes $project-harness or asks to initialize, bootstrap, refine, audit, split, consolidate, refresh, maintain, or update AGENTS.md or repo-local .agents/skills guidance. This skill creates and maintains guidance files only; it does not implement product code, create runtime agents, or add subagents unless the user explicitly asks.
 ---
 
 # Project Harness
@@ -26,6 +26,10 @@ This skill is instruction-only by default. Do not add scripts, references, asset
 - Preserve existing user-written guidance unless it is clearly stale, wrong, or obsolete.
 - Never invent commands, package managers, dataset paths, benchmark names, model names, or project conventions.
 - Use `TODO`, `candidate`, or `needs-confirmation` for uncertain information.
+- Give each repo-local skill one primary user intent, side-effect profile, lifecycle, and stop
+  condition. Do not let the nearest first-pass candidate become a catch-all for adjacent workflows.
+- Keep project-wide invariants and workflow routing in `AGENTS.md`; keep multi-step procedures in
+  their owning skills. Avoid copying the same procedure into both surfaces.
 
 ## When To Use
 
@@ -90,12 +94,18 @@ Follow this procedure before editing guidance files:
 1. Identify the repository root and current working directory.
 2. Inspect existing guidance files and repository configuration files listed above.
 3. Determine the project type and likely repeated workflows.
-4. Extract only commands that are actually present or strongly implied by repository files.
-5. Identify important directories, entrypoints, generated files, logs, outputs, checkpoints, datasets, credentials, caches, and do-not-touch paths.
-6. Decide whether `AGENTS.md` should be created, updated, or left unchanged.
-7. Decide whether repo-local skills should be created, updated, or skipped.
-8. Make the smallest useful harness change.
-9. Report what changed and why.
+4. For each likely repeated workflow, identify its trigger, outcome, side-effect profile, lifecycle,
+   stop condition, and handoffs before choosing a skill name or candidate.
+5. Extract only commands that are actually present or strongly implied by repository files.
+6. Identify important directories, entrypoints, generated files, logs, outputs, checkpoints,
+   datasets, credentials, caches, and do-not-touch paths.
+7. Decide whether `AGENTS.md` should be created, updated, or left unchanged.
+8. Decide whether repo-local skills should be created, updated, split, consolidated, or skipped.
+   Audit existing skills for boundary drift instead of appending every new rule to the closest one.
+9. Make the smallest useful harness change.
+10. Verify that every repeated workflow has one owner, neighboring skills have explicit handoffs,
+    and moved procedures are not duplicated across `AGENTS.md` and skills.
+11. Report what changed and why.
 
 Do not run destructive commands. Do not delete files. Do not move datasets, checkpoints, logs, or generated artifacts. Do not edit secrets or credential files. Do not rewrite large config systems unless the user explicitly asks.
 
@@ -113,6 +123,8 @@ If `AGENTS.md` already exists:
 - Do not include temporary task instructions.
 - Do not include speculative commands.
 - Do not claim that a command was verified unless it was actually run.
+- When multiple repo-local skills exist, keep their routing order and durable cross-workflow
+  invariants here; keep detailed steps in the owning skill.
 
 Use this structure unless the existing file already has a better structure:
 
@@ -173,14 +185,66 @@ Create a repo-local skill only if all of these are true:
 2. The workflow is specific enough to benefit from structured steps.
 3. The workflow is not better expressed as a short `AGENTS.md` rule.
 4. The skill has clear trigger and non-trigger cases.
+5. The skill can own one coherent outcome, side-effect profile, lifecycle, and stop condition.
 
 On the first pass for a repository, create at most 3 repo-local skills unless the user explicitly asks for more.
 
-Never create generic skills blindly. Each generated skill should be focused on one job, use imperative steps, and avoid duplicating rules already in `AGENTS.md`.
+Never create generic skills blindly. Each generated skill should be focused on one job, use
+imperative steps, and avoid duplicating rules already in `AGENTS.md` or another skill. The
+first-pass candidate list is illustrative, not exhaustive; do not force an adjacent workflow into a
+candidate merely because no better name is listed.
+
+## Skill Boundary And Split Audit
+
+Before creating or updating a repo-local skill, make an internal boundary card:
+
+- primary user intent and trigger;
+- concrete outcome or durable artifact;
+- side-effect profile: read-only, local modification, expensive/stateful execution, or external
+  publication/production action;
+- lifecycle: short/stateless, long-running, resumable, monitored, or externally scored;
+- authority and safety requirements;
+- stop condition;
+- inbound and outbound handoffs.
+
+Strong split signals include:
+
+- read-only planning or preflight versus expensive, stateful, or long-running execution;
+- local execution versus external upload, deployment, publication, or quota-consuming submission;
+- implementation versus independent review, acceptance, release, or artifact verification;
+- a short stateless check versus a resumable lifecycle with monitoring, notification, or cleanup;
+- distinct user triggers, outputs, authority requirements, or stop conditions that are useful
+  independently.
+
+A strong risk/authority boundary is enough to justify a split. Otherwise split when several of the
+signals above differ materially. Re-audit an existing skill whenever new responsibilities cross one
+of these boundaries; do not keep appending steps until a check skill silently becomes an executor,
+monitor, and publisher.
+
+Keep responsibilities together when they share the same trigger, outcome, authority, lifecycle, and
+stop condition, or when the steps are always performed as one coherent workflow. Do not split only
+because a skill is long, touches multiple directories, has optional branches, or contains many
+steps. Do not create a skill whose only purpose is to forward immediately to another skill.
+
+When splitting or consolidating skills:
+
+1. Give every procedure and policy one owning skill.
+2. Keep shared invariants and routing in `AGENTS.md`, not full duplicated procedures.
+3. Make each skill's `When Not To Use` route near-miss requests to the correct neighbor.
+4. State the handoff artifact and stop condition explicitly.
+5. Remove moved steps from the original owner instead of copying them.
+6. Map every pre-existing rule to its new owner and verify none were lost.
+7. Keep the first-pass maximum of 3 skills unless the user explicitly asks for more or an existing
+   mature harness already justifies additional stable workflows.
+
+Consolidate two skills when they always share the same trigger, side effects, lifecycle, output, and
+stop condition, especially when one is only a pass-through wrapper. Prefer fewer skills when the
+boundary card does not show a meaningful independent workflow.
 
 ## First-Pass Repo-Local Skill Candidates
 
-Consider at most these repo-local skills on a first pass:
+Consider at most 3 relevant repo-local skills on a first pass. These candidates are examples, not a
+fixed bundle; select or rename them from repository evidence and the boundary audit.
 
 ### `repo-onboarding`
 
@@ -198,7 +262,26 @@ It should identify the smallest relevant checks from `AGENTS.md` and repo files.
 
 Use only if the repo has configs, experiments, benchmarks, dataset paths, model configs, checkpoints, logs, or evaluation workflows.
 
-It should check config consistency, dataset/checkpoint/log/output paths, seeds, experiment names, evaluation commands, and reproducibility risks. It must not run expensive experiments unless the user explicitly asks.
+It should be a read-only or lightweight preflight that checks config consistency,
+dataset/checkpoint/log/output paths, seeds, experiment names, evaluation commands, cache isolation,
+and reproducibility risks. It should stop with a concrete readiness decision or run contract; do
+not let it absorb long-running execution, monitoring, result-loop ownership, or external submission.
+
+### `experiment-run`
+
+Create only when the repository repeatedly launches expensive, long-running, resumable, parallel,
+or resource-scheduled experiments. It should require explicit execution intent and own process
+launch, resource allocation, monitoring or completion notification, result collection, cleanup, and
+the handoff to later artifact validation. Do not create it for repositories whose experiment runs
+are rare, trivial, or adequately covered by one documented command.
+
+### `submission-artifact-check`
+
+Create only when a benchmark, release, evaluation server, package registry, or deployment target
+has a repeated strict artifact contract. Use a project-specific name when clearer. It should own
+local artifact preparation and validation, provenance, schema/filename checks, and readiness for an
+external action. Keep upload, publish, deploy, or quota-consuming actions behind explicit user
+authorization. Do not rerun the underlying experiment or build merely to duplicate valid artifacts.
 
 Do not create `paper-reading` unless the repository clearly contains a repeated paper-reading or literature-review workflow. If it may be useful, propose it as a future skill instead of creating it by default.
 
@@ -215,11 +298,16 @@ Each generated `.agents/skills/<skill-name>/SKILL.md` must include:
 - `Safety Constraints`.
 - `Maintenance Notes`.
 
-The description must be specific enough to trigger the skill for the intended workflow and avoid near-miss tasks.
+The description must be specific enough to trigger the skill for the intended workflow and avoid
+near-miss tasks. `When Not To Use` must route materially adjacent requests to the owning skill when
+one exists. When a skill participates in a multi-skill workflow, state its input handoff, output
+handoff, and stop condition explicitly in `Procedure` or a dedicated `Handoffs` section.
 
 ## ML, Robotics, And Navigation Repositories
 
-If the repository appears to involve ML, robotics, embodied navigation, Habitat, HM3D, GOAT-Bench, VLN, object navigation, semantic maps, topological maps, LLM agents, VLM agents, or long-horizon navigation, make `experiment-config-check` especially careful about:
+If the repository appears to involve ML, robotics, embodied navigation, Habitat, HM3D, GOAT-Bench,
+VLN, object navigation, semantic maps, topological maps, LLM agents, VLM agents, or long-horizon
+navigation, keep `experiment-config-check` focused on preflight and make it especially careful about:
 
 - dataset paths
 - raw data
@@ -236,7 +324,15 @@ If the repository appears to involve ML, robotics, embodied navigation, Habitat,
 - config inheritance
 - not moving or rewriting raw dataset paths
 
-Do not run expensive training, simulation, benchmark, or evaluation commands unless the user explicitly asks.
+If actual experiments form a repeated workflow, use a separate `experiment-run`-style owner for
+GPU/accelerator scheduling, simulators, parallel workers, long-process monitoring, resume behavior,
+logs/results, and cleanup. If a competition, benchmark server, or release target has a strict
+package contract, use a separate submission/artifact-check owner. Not every project needs all three;
+create only the boundaries supported by repeated repository workflows.
+
+Do not run expensive training, simulation, benchmark, or evaluation commands unless the user
+explicitly asks. An experiment preflight skill must not infer execution permission from its own
+invocation.
 
 ## Safety Constraints
 
@@ -258,11 +354,14 @@ Do not run expensive training, simulation, benchmark, or evaluation commands unl
 After using this skill, respond with:
 
 1. Whether `AGENTS.md` was created, updated, or left unchanged.
-2. Which repo-local skills were created, updated, skipped, or considered unnecessary.
-3. Why each change belongs in `AGENTS.md` or `SKILL.md`.
-4. The diff, or an exact summary of changed files if a diff is unavailable.
-5. TODOs, candidate commands, and uncertainties.
-6. How to use the resulting harness, including the next command to run.
+2. Which repo-local skills were created, updated, split, consolidated, skipped, or considered
+   unnecessary.
+3. The boundary decision for each skill: trigger, side-effect profile, stop condition, and handoffs.
+4. Why each change belongs in `AGENTS.md` or the named `SKILL.md`, and why further splitting or
+   consolidation was unnecessary.
+5. The diff, or an exact summary of changed files if a diff is unavailable.
+6. TODOs, candidate commands, and uncertainties.
+7. How to use the resulting harness, including the next command or workflow handoff.
 
 Keep the response concise but specific. If the user interacts in Chinese, summarize results in Chinese, but keep generated harness files technically precise and consistent with the repository language.
 
@@ -285,9 +384,13 @@ Update project harness guidance when any of these become stable project knowledg
 - Benchmark or experiment workflows are added.
 - Important project conventions change.
 - Data, checkpoint, cache, log, or generated-output paths change.
+- A skill gains a materially different trigger, side-effect profile, lifecycle, authority boundary,
+  output, or stop condition.
 
 Prefer updating the smallest durable guidance surface:
 
 - Use `AGENTS.md` for short, project-wide rules.
 - Use repo-local skills for repeated multi-step workflows.
+- Split or consolidate repo-local skills when the boundary audit shows ownership drift or a
+  pass-through wrapper.
 - Do not create new guidance when existing guidance already covers the issue clearly.
