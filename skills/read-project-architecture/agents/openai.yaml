@@ -1,4 +1,4 @@
 interface:
   display_name: "Read Project Architecture"
-  short_description: "Map architecture, repository structure, and call paths"
-  default_prompt: "Use $read-project-architecture to explain this codebase with a project-level block diagram, annotated repository tree, verified runtime import/call skeleton, aligned component-to-directory mapping, and exact source links."
+  short_description: "Create or refresh a concise architecture guide"
+  default_prompt: "Use $read-project-architecture to create or refresh PROJECT_ARCHITECTURE.md with a paper-style ASCII core-algorithm diagram and a concise, source-backed project code map."
