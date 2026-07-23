@@ -77,6 +77,16 @@ if ! resolved_target=$(tmux display-message -p -t "$target_pane" '#{pane_id}' 2>
 fi
 target_pane=$resolved_target
 
+# A completion can arrive while the receiver is inspecting scrollback.  Literal
+# keys are consumed by copy mode instead of the Codex composer, so leave that
+# mode before injecting the notification.
+if [[ $(tmux display-message -p -t "$target_pane" '#{pane_in_mode}') == 1 ]]; then
+  tmux send-keys -t "$target_pane" -X cancel 2>/dev/null || true
+fi
+if [[ $(tmux display-message -p -t "$target_pane" '#{pane_in_mode}') != 0 ]]; then
+  fail 'target pane remained in a tmux mode'
+fi
+
 if ! tmux send-keys -t "$target_pane" -l -- "$message"; then
   fail 'message injection failed'
 fi

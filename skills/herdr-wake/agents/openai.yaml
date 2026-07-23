@@ -1,4 +1,4 @@
 interface:
   display_name: "Herdr Wake"
-  short_description: "Run long jobs and wake an agent through Herdr"
-  default_prompt: "Use $herdr-wake to launch this long-running command in Herdr and resume this agent when it exits."
+  short_description: "Wake a Herdr agent when a long job finishes"
+  default_prompt: "Use $herdr-wake only from an active Herdr pane to launch this long-running command and wake this agent when it exits."

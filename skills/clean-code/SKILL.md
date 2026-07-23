@@ -54,6 +54,10 @@ satisfies the required behavior, existing contracts, and maintainability needs:
 
 - Prefer explicit names, shallow control flow, and one source of truth for parsing, state, and
   decisions.
+- Give one fact one canonical representation and polarity across adjacent public boundaries. Do not
+  expose or persist positive and negated aliases such as blocked/traversable when one is mechanically
+  derived from the other. Normalize once at the owning boundary; keep an inverse or transformed form
+  local and short-lived only when an operation needs it, and name it for the actual processing stage.
 - Reuse the repository's existing types, utilities, configuration flow, and ownership boundaries
   before adding a new layer.
 - For bugs, trace callers and sibling paths before editing. Fix the invariant at the lowest shared

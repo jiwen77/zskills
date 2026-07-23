@@ -53,6 +53,18 @@ grep -Fqx 'submit_key=Enter' "$direct_marker" \
 tmux capture-pane -p -t "$receiver_pane" -S -100 | grep -Fq "$direct_message" \
   || fail 'notify-pane did not submit its message'
 
+copy_mode_marker="$tmp_root/copy-mode.sent"
+copy_mode_message="copy-mode-notify-${BASHPID}"
+tmux copy-mode -t "$receiver_pane"
+"$script_dir/notify-pane.sh" \
+  --target-pane "$receiver_pane" \
+  --message "$copy_mode_message" \
+  --marker "$copy_mode_marker"
+[[ $(tmux display-message -p -t "$receiver_pane" '#{pane_in_mode}') == 0 ]] \
+  || fail 'notify-pane left the receiver in copy mode'
+tmux capture-pane -p -t "$receiver_pane" -S -100 | grep -Fq "$copy_mode_message" \
+  || fail 'notify-pane did not submit after leaving copy mode'
+
 duplicate_message="must-not-be-sent-${BASHPID}"
 "$script_dir/notify-pane.sh" \
   --target-pane "$receiver_pane" \

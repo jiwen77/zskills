@@ -64,11 +64,24 @@ esac
 FAKE
 chmod 700 "$tmp_root/bin/herdr"
 
-export HERDR_ENV=1
 export HERDR_PANE_ID=w1:p1
 export HERDR_WORKSPACE_ID=w1
 export HERDR_TEST_LOG="$tmp_root/herdr.log"
 export PATH="$tmp_root/bin:$PATH"
+
+outside_control="$tmp_root/outside-control"
+if env -u HERDR_ENV "$script_dir/run-and-notify.py" \
+  --name outside \
+  --control-dir "$outside_control" \
+  -- true >"$tmp_root/outside.out" 2>"$tmp_root/outside.err"; then
+  fail 'launcher ran outside Herdr'
+fi
+grep -Fq 'HERDR_ENV=1 is required' "$tmp_root/outside.err" \
+  || fail 'launcher omitted its outside-Herdr diagnostic'
+[[ ! -e $outside_control ]] || fail 'launcher created state outside Herdr'
+[[ ! -s $HERDR_TEST_LOG ]] || fail 'launcher contacted Herdr outside Herdr'
+
+export HERDR_ENV=1
 
 not_directory="$tmp_root/not-a-directory"
 : >"$not_directory"

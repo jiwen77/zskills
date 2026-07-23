@@ -6,8 +6,8 @@ Reusable Codex skills.
 
 - [`clean-code`](skills/clean-code/): Apply readable, low-redundancy development practices while
   keeping project workspaces tidy.
-- [`herdr-wake`](skills/herdr-wake/): Run long jobs in Herdr and wake the target agent through
-  Herdr's native prompt API when they finish.
+- [`herdr-wake`](skills/herdr-wake/): From an active Herdr pane, run long jobs and wake the target
+  agent through Herdr's native prompt API when they finish.
 - [`project-harness`](skills/project-harness/): Bootstrap and maintain `AGENTS.md` and
   repo-local skills from verified repository evidence.
 - [`read-project-architecture`](skills/read-project-architecture/): Trace a codebase's active
