@@ -75,6 +75,21 @@ satisfies the required behavior, existing contracts, and maintainability needs:
   trigger near the code if the tradeoff is not obvious. Do not add speculative configuration merely
   to avoid a hypothetical ceiling.
 
+## Keep Small Programs Direct
+
+- Optimize for the simplest flow a human can read and run, not the fewest lines or the most
+  framework-conventional structure. Do not merge independent behaviors or hide linear work behind
+  classes and helpers merely to remove small local repetition.
+- For a small smoke check or research probe, prefer one directly executable sequential script with
+  plain assertions. Add test classes, fixtures, parametrization, custom runners, or selection layers
+  only when isolation, repeated setup, CI discovery, or suite scale makes them clearer.
+- Give small first-party programs one short command from the repository root, normally
+  `python path/to/script.py`. Avoid requiring users to remember `PYTHONPATH` prefixes, discovery
+  syntax, wrapper commands, or long option lists; do not add a wrapper solely to hide a poorly owned
+  entrypoint.
+- Add CLI parameters only for real repeated runtime variation. Keep fixed checks argument-free, and
+  fix shared import or environment setup once when several commands would otherwise repeat it.
+
 ## Detect Redundant Ownership Early
 
 Treat similar neighboring configs, CLIs, runners, scripts, parsers, tests, or public entrypoints as a

@@ -1,0 +1,4 @@
+interface:
+  display_name: "tmux Wake"
+  short_description: "Launch long jobs and wake Codex on completion"
+  default_prompt: "Use $tmux-wake to launch this long-running command and wake this Codex pane when it exits."
