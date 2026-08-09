@@ -32,7 +32,7 @@ default name.
 - Never create `v2`, numbered, dated, or timestamped copies merely because the skill is rerun.
 - Correct stale generated material and remove repeated explanations.
 - Preserve useful human-authored notes. If they no longer fit the generated section, move them to a
-  clearly labeled `人工补充（保留）` section instead of silently deleting them.
+  clearly labeled `Preserved Manual Notes` section instead of silently deleting them.
 - If the user explicitly requests chat-only output, do not write the file.
 - Apart from this architecture document, do not modify product code, configuration, data, or generated
   experiment artifacts.
@@ -78,7 +78,7 @@ content.
   such as `[runtime/run.py:42](evitopomap/runtime/run.py#L42)` so the file remains portable.
 - Cite a compact group of related facts once at its natural source location. Do not attach a new link
   to every sentence.
-- Mark `证据`, `推断`, or `未知` only where the distinction matters. Never present an import,
+- Mark `Evidence`, `Inference`, or `Unknown` only where the distinction matters. Never present an import,
   filename, comment, or plausible design as observed runtime behavior.
 - Separate where a value is declared, overridden, resolved, and consumed. Do not infer a
   configuration's role from its filename. For example, a file containing `pilot` may still be the
@@ -92,11 +92,10 @@ content.
 
 ## Required document structure
 
-Use these six sections, in this order. Translate headings to the user's language when necessary; for
-Chinese output, use the headings exactly as written below. Omit empty optional subsections rather than
-filling them with “不适用”.
+Use these six sections, in this order. Translate the canonical English headings below into the user's
+language when necessary. Omit empty optional subsections rather than filling them with “Not applicable”.
 
-### 1. 30 秒理解项目
+### 1. 30-Second Project Overview
 
 Keep this to one short paragraph plus at most four bullets:
 
@@ -108,7 +107,7 @@ Keep this to one short paragraph plus at most four bullets:
 State important scope exclusions in one sentence. Do not begin with a directory list or implementation
 history.
 
-### 2. 核心算法总览
+### 2. Core Algorithm Overview
 
 This is the main figure and the first detailed view. Draw one top-to-bottom, paper-style ASCII block
 diagram inside a fenced `text` block. Replace all example names with source-backed project facts:
@@ -170,24 +169,24 @@ Diagram rules:
 After the figure, add one short paragraph explaining its central idea and feedback loop. Do not
 restate every box in prose.
 
-### 3. 沿数据流理解核心模块
+### 3. Understand Core Modules Along the Data Flow
 
 Follow the algorithm-stage order. For each meaningful stage, use a compact subsection:
 
 ```markdown
-#### (N) 人类可读职责（CodeSymbol）
+#### (N) Human-Readable Responsibility (`CodeSymbol`)
 
-- 作用：one sentence
-- 数据流：Input -> state change / decision -> Output
-- 关键规则：only decision-bearing formula, gate, or failure behavior; zero to two bullets
-- 源码入口：one to three owner/call-site links
+- Role: one sentence
+- Data Flow: Input -> state change / decision -> Output
+- Key Rules: only decision-bearing formula, gate, or failure behavior; zero to two bullets
+- Source Entry Points: one to three owner/call-site links
 ```
 
 Define a shared data object once at its first important boundary and refer back to it later. Explain
 field semantics only for fields that cross a boundary, change lifecycle, or control a decision. Avoid
 bare dataclass inventories, exhaustive helper lists, and one subsection per source file.
 
-### 4. 关键数据与状态生命周期
+### 4. Key Data and State Lifecycles
 
 Use one compact table or short flow to show:
 
@@ -199,12 +198,12 @@ Use one compact table or short flow to show:
 Include exact formulas or gates only when they change the method's behavior. Explain ownership and
 lifetime, not every field already mentioned in Section 3.
 
-### 5. 项目代码地图
+### 5. Project Code Map
 
 This section connects the method to the software project. Keep engineering labels `[A]–[F]`
 separate from algorithm stages `(1)–(6)`.
 
-#### 5.1 项目整体组件图
+#### 5.1 Overall Project Component Diagram
 
 Draw one small secondary ASCII view with no more than 6–7 subsystem boxes:
 
@@ -224,36 +223,39 @@ Draw one small secondary ASCII view with no more than 6–7 subsystem boxes:
 Adapt the composition to the repository. Add an offline consumer only if it is important. This
 figure shows ownership and assembly, not internal algorithms, worker mechanics, or every package.
 
-#### 5.2 项目目录树
+#### 5.2 Project Directory Tree
 
 Provide an annotated, selective tree: relevant top-level roots, primary source subtrees, and a few
 owner or entry files. Mark lifecycle such as `[active]`, `[offline]`, `[tests]`, `[tooling]`,
 `[generated]`, and `[legacy]`. Usually stop at two or three levels and collapse generated data,
 caches, weights, and results to one line.
 
-#### 5.3 真实运行调用骨架
+#### 5.3 Verified Runtime Call Skeleton
 
 Show the verified default call direction from executable entrypoint to configuration, orchestration,
 core method, adapters, persistence, and outputs. Name decisive modules or symbols. Mark optional
 branches and distinguish `imports` from `calls` only where ambiguity would otherwise mislead.
 This must be a call/dependency view, not a second directory tree.
 
-#### 5.4 概念到源码对照
+#### 5.4 Concept-to-Source Crosswalk
 
 Use one compact crosswalk table to map algorithm stages and engineering components to their primary
 code owners and immediate caller/consumer. Do not add a separate responsibility table containing the
 same facts.
 
-### 6. 参考附录
+### 6. Reference Appendix
 
 Include only applicable subsections:
 
-- **有效配置** — default/selected config, override precedence, decision-bearing values, consumers;
-- **外部集成** — model/service request, response, state effect, and failure policy;
-- **持久化与产物** — durable state and important outputs with their consumers;
-- **离线、可选与历史路径** — only distinctions needed to avoid following the wrong implementation;
-- **建议阅读顺序** — at most 5–8 source anchors for a new maintainer;
-- **核验说明** — inspected sources, lightweight checks run or skipped, evidence limits, and unknowns.
+- **Effective Configuration** — default/selected config, override precedence, decision-bearing values,
+  consumers;
+- **External Integrations** — model/service request, response, state effect, and failure policy;
+- **Persistence and Artifacts** — durable state and important outputs with their consumers;
+- **Offline, Optional, and Historical Paths** — only distinctions needed to avoid following the wrong
+  implementation;
+- **Suggested Reading Order** — at most 5–8 source anchors for a new maintainer;
+- **Verification Notes** — inspected sources, lightweight checks run or skipped, evidence limits, and
+  unknowns.
 
 Operational details such as GPU allocation, concurrency, manifests, full prompts, exhaustive output
 schemas, and offline metric definitions belong here, and only when relevant to the user's scope.
@@ -262,8 +264,9 @@ schemas, and offline metric definitions belong here, and only when relevant to t
 
 - Write in the user's language. Pair human-readable labels with code identifiers only where it helps
   source navigation.
-- Target a 6–10 minute first read. Prefer roughly 1,500–3,000 Chinese characters of prose excluding
-  diagrams, trees, and source links; expand only when the project genuinely requires it.
+- Target a 6–10 minute first read. Prefer roughly 1,000–1,800 words of prose, scaled for the target
+  language and excluding diagrams, trees, and source links; expand only when the project genuinely
+  requires it.
 - Lead with the algorithm, then reveal implementation detail. The project component diagram is
   secondary and must remain smaller and simpler than the core algorithm figure.
 - Explain each fact once in its natural section. Use a short backward reference instead of repeating

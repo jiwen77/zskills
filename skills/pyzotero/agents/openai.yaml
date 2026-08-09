@@ -1,0 +1,4 @@
+interface:
+  display_name: "Zotero First"
+  short_description: "Search local Zotero first, then use primary web sources"
+  default_prompt: "Use $pyzotero to search local Zotero for this paper before falling back to the web."

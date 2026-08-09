@@ -1,0 +1,4 @@
+interface:
+  display_name: "Paper Skim"
+  short_description: "Quickly judge a paper's value, evidence, and relevance"
+  default_prompt: "Use $paper-skim to skim this paper and decide whether it deserves a deep read."

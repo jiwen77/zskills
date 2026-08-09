@@ -1,0 +1,4 @@
+interface:
+  display_name: "Paper Tutor"
+  short_description: "Guide bilingual paper reading with one question per turn"
+  default_prompt: "Use $paper-tutor to guide me through this paper one passage and one question at a time."
