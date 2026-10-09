@@ -1,0 +1,6 @@
+interface:
+  display_name: "Simplify Code"
+  short_description: "Reuse existing code and keep project conventions consistent"
+  default_prompt: "Use $simplify-code to follow the existing architecture, naming, and workflows, preserve unrelated behavior, and avoid unnecessary artifacts."
+policy:
+  allow_implicit_invocation: true

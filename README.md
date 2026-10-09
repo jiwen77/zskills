@@ -4,8 +4,8 @@ Reusable Codex skills.
 
 ## Skills
 
-- [`clean-code`](skills/clean-code/): Apply readable, low-redundancy development practices while
-  keeping project workspaces tidy.
+- [`simplify-code`](skills/simplify-code/): Reuse existing architecture, naming, and workflows
+  while preserving unrelated behavior and avoiding unnecessary code and artifacts.
 - [`herdr-wake`](skills/herdr-wake/): From an active Herdr pane, run long jobs and wake the target
   agent through Herdr's native prompt API when they finish.
 - [`paper-skim`](skills/paper-skim/): Triage a paper's evidence and relevance, then decide
@@ -26,11 +26,11 @@ Reusable Codex skills.
 Copy a skill into the Codex user skill directory:
 
 ```bash
-cp -R skills/clean-code "${CODEX_HOME:-$HOME/.codex}/skills/"
+cp -R skills/simplify-code "${CODEX_HOME:-$HOME/.codex}/skills/"
 ```
 
 Then invoke it in a prompt:
 
 ```text
-$clean-code Implement this change with clear ownership and minimal unnecessary abstraction.
+$simplify-code Implement this change using the project's existing architecture, naming, and workflows.
 ```
